@@ -13,8 +13,18 @@ concurrency:
 permissions: {}
 
 jobs:
+  # Release-please pull requests (a `release-please--` branch of this repository, opened by the
+  # release App, user id 248313786) only bump the version and write the changelog, and every
+  # suite below already ran on the commits being released, so those jobs skip on them. A
+  # skipped job satisfies a required check, so the pull request stays mergeable.
+  # Neither job is a required check. The only thing a release changes here is the version line in a
+  # build.gradle.kts, which the next build on the default branch compiles.
   build-and-test:
     name: Build and Test (Java ${{ matrix.java_version }})
+    if: >-
+      ${{ !(startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.id == 248313786) }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -50,6 +60,10 @@ jobs:
   # the two Java versions `build-and-test` runs.
   coverage:
     name: Coverage
+    if: >-
+      ${{ !(startsWith(github.head_ref, 'release-please--')
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.id == 248313786) }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
