@@ -17,6 +17,7 @@ jobs:
   # below already ran on the commits being released, so the suites skip on them. `release-pr`
   # decides that once; the gated jobs read its `skip` output. A skipped job satisfies a required
   # check, so the pull request stays mergeable.
+  # `!cancelled()` keeps a failed `release-pr` from skipping them: the suites then run.
   # Neither job is a required check. The only thing a release changes here is the version line in a
   # build.gradle.kts, which the next build on the default branch compiles.
   release-pr:
@@ -56,7 +57,7 @@ jobs:
   build-and-test:
     name: Build and Test (Java ${{ matrix.java_version }})
     needs: release-pr
-    if: needs.release-pr.outputs.skip != 'true'
+    if: needs.release-pr.outputs.skip != 'true' && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 10
     strategy:
@@ -93,7 +94,7 @@ jobs:
   coverage:
     name: Coverage
     needs: release-pr
-    if: needs.release-pr.outputs.skip != 'true'
+    if: needs.release-pr.outputs.skip != 'true' && !cancelled()
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
