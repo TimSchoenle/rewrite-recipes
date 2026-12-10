@@ -53,7 +53,7 @@ jobs:
 
       - name: Render the README
         id: readme
-        uses: TimSchoenle/actions/actions/common/render-readme@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-render-readme-v1.1.6
+        uses: TimSchoenle/actions/actions/common/render-readme@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-render-readme-v1.1.8
         with:
           extra: ${{ steps.config.outputs.json }}
           artifact_name: readme-patch
@@ -80,6 +80,6 @@ jobs:
             *.blob.core.windows.net:443
 
       - name: Generated Files Verdict
-        uses: TimSchoenle/actions/actions/common/generated-files-verdict@cd3324e1dab3231c14d0f6d40fff4036ec63aca2 # tag=actions-common-generated-files-verdict-v1.2.9
+        uses: TimSchoenle/actions/actions/common/generated-files-verdict@29c5a7ffacf228e45dd0320c9d83ce776fc08123 # tag=actions-common-generated-files-verdict-v1.2.12
         with:
           needs: ${{ toJSON(needs) }}
