@@ -107,7 +107,7 @@ jobs:
           egress-policy: audit
 
       - name: Run Coverage
-        uses: TimSchoenle/actions/actions/java-gradle/coverage-codecov@6d3a21ef7d78ff5186a0e6adff94d5f73b5802b6 # tag=actions-java-gradle-coverage-codecov-v1.2.5
+        uses: TimSchoenle/actions/actions/java-gradle/coverage-codecov@a912c7f4ca575ec774c791fb5f9dbb695f82c9e5 # tag=actions-java-gradle-coverage-codecov-v1.2.6
         with:
           java_version: '25'
           flags: java
