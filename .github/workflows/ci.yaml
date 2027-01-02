@@ -18,8 +18,8 @@ jobs:
   # decides that once; the gated jobs read its `skip` output. A skipped job satisfies a required
   # check, so the pull request stays mergeable.
   # `!cancelled()` keeps a failed `release-pr` from skipping them: the suites then run.
-  # Neither job is a required check. The only thing a release changes here is the version line in a
-  # build.gradle.kts, which the next build on the default branch compiles.
+  # The only thing a release changes here is the version line in a build.gradle.kts, which the next
+  # build on the default branch compiles.
   release-pr:
     name: Release PR
     runs-on: ubuntu-latest
@@ -86,6 +86,28 @@ jobs:
         # `test` does not run `javadoc`, so the javadoc half of the doclint gate in
         # buildSrc/src/main/kotlin/rewrite.java-conventions.gradle.kts only runs if it is named.
         run: ./gradlew --no-daemon clean test javadoc :catalog:jar
+
+  # The ruleset requires each `Build and Test (Java <version>)` context. A job skipped by its `if`
+  # never expands its matrix, so those contexts would never report on a release-please pull request
+  # and it could not merge. This stand-in reports them, under the same name and matrix.
+  build-and-test-release-pr:
+    name: Build and Test (Java ${{ matrix.java_version }})
+    needs: release-pr
+    if: needs.release-pr.outputs.skip == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      matrix:
+        java_version: [ '21', '25' ]
+    permissions: {}
+    steps:
+      - name: Harden Runner
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c # v2.24.1
+        with:
+          egress-policy: audit
+
+      - name: Skipped on a release-please pull request
+        run: echo "The tests already ran on the commits being released."
 
   # Kept apart from `build-and-test`, so a Codecov outage fails this job alone. The upload
   # authenticates with this job's OIDC token, so the job needs no environment and no secret.
